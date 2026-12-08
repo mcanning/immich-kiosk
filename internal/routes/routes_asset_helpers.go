@@ -877,31 +877,42 @@ func renderCachedViewData(c *echo.Context, viewDataToRender common.ViewData, req
 	return Render(c, http.StatusOK, imageComponent.Image(viewDataToRender, secret))
 }
 
-// fetchSecondSplitViewAsset attempts to retrieve a second asset for split view layouts that is different from the first asset.
-// It tries up to three times to obtain a unique asset and appends it to the provided ViewData if successful.
-// Returns an error if asset retrieval fails.
-func fetchSecondSplitViewAsset(viewData *common.ViewData, viewDataSplitView common.ViewImageData, requestConfig config.Config, c common.ContextCopy, isPrefetch bool, options common.ViewImageDataOptions) error {
+// fillSplitView shares the existing three companion draws across all remaining panes.
+func fillSplitView(viewData *common.ViewData, requestConfig config.Config, c common.ContextCopy, isPrefetch bool, options common.ViewImageDataOptions) error {
 	const maxImageRetrievalAttempts = 3
+	count := requestConfig.SplitviewCount
+	if count < 2 || count > 4 {
+		count = 2
+	}
 
-	// This stops second splitview assets being from a different user
-	requestConfig.SelectedUser = viewDataSplitView.User
-
+	first := viewData.Assets[0]
+	if count > 2 {
+		// Show the first photo immediately while a later slide can be prefetched.
+		if first.ImmichAsset.Type == immich.VideoType || (!isPrefetch && !requestConfig.UseOfflineMode && len(requestConfig.History) == 0) {
+			return nil
+		}
+		requestConfig.ShowVideos = false
+	}
+	requestConfig.SelectedUser = first.User
+	seen := map[string]bool{first.ImmichAsset.ID: true}
 	for range maxImageRetrievalAttempts {
-		viewDataSplitViewSecond, err := ProcessViewImageDataWithOptions(requestConfig, c, isPrefetch, options)
+		next, err := ProcessViewImageDataWithOptions(requestConfig, c, isPrefetch, options)
 		if err != nil {
 			return err
 		}
-
-		if options.RelativeAssetWanted && viewDataSplitViewSecond.ImmichAsset.Bucket != options.RelativeAssetBucket {
+		if options.RelativeAssetWanted && next.ImmichAsset.Bucket != options.RelativeAssetBucket {
 			continue
 		}
-
-		if viewDataSplitView.ImmichAsset.ID != viewDataSplitViewSecond.ImmichAsset.ID {
-			viewData.Assets = append(viewData.Assets, viewDataSplitViewSecond)
-			return nil
+		id := next.ImmichAsset.ID
+		if seen[id] {
+			continue
+		}
+		viewData.Assets = append(viewData.Assets, next)
+		seen[id] = true
+		if len(viewData.Assets) == count {
+			break
 		}
 	}
-
 	return nil
 }
 
@@ -915,7 +926,7 @@ func determineLayoutMode(layout string, clientHeight, clientWidth int) string {
 }
 
 // generateViewData prepares view data for a kiosk page request based on the specified layout and client display dimensions.
-// It selects and processes one or two assets as needed for the layout, handling orientation and split view logic, and returns the resulting ViewData or an error.
+// It selects and processes assets as needed for the layout, handling orientation and split view logic, and returns the resulting ViewData or an error.
 func generateViewData(requestConfig config.Config, c common.ContextCopy, requestID, deviceID string, isPrefetch bool) (common.ViewData, error) {
 	viewData := common.ViewData{
 		RequestID: requestID,
@@ -957,9 +968,8 @@ func generateViewData(requestConfig config.Config, c common.ContextCopy, request
 			ImageOrientation:      immich.PortraitOrientation,
 		}
 
-		// Second image
-		if secondAssetErr := fetchSecondSplitViewAsset(&viewData, viewDataSplitView, requestConfig, c, isPrefetch, options); secondAssetErr != nil {
-			log.Error("retrieving second asset for split view", "err", secondAssetErr)
+		if err := fillSplitView(&viewData, requestConfig, c, isPrefetch, options); err != nil {
+			log.Error("retrieving split view photos", "err", err)
 			return viewData, nil
 		}
 
@@ -981,9 +991,8 @@ func generateViewData(requestConfig config.Config, c common.ContextCopy, request
 			ImageOrientation:      immich.LandscapeOrientation,
 		}
 
-		// Second image
-		if secondAssetErr := fetchSecondSplitViewAsset(&viewData, viewDataSplitView, requestConfig, c, isPrefetch, options); secondAssetErr != nil {
-			log.Error("retrieving second asset for split view", "err", secondAssetErr)
+		if err := fillSplitView(&viewData, requestConfig, c, isPrefetch, options); err != nil {
+			log.Error("retrieving split view photos", "err", err)
 			return viewData, nil
 		}
 

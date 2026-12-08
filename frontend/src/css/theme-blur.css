@@ -20,7 +20,7 @@
     );
 }
 
-.frame--layout-splitview:nth-child(2) .asset--metadata--theme-blur::before {
+.frame--layout-splitview:last-child .asset--metadata--theme-blur::before {
     position: absolute;
     right: -1rem;
     bottom: -1rem;

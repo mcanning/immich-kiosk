@@ -6,13 +6,13 @@
     border-radius: 0 2rem 0 0;
 }
 
-.frame--layout-splitview:nth-child(2) .asset--metadata--theme-solid {
+.frame--layout-splitview:last-child .asset--metadata--theme-solid {
     background-color: rgba(0, 0, 0, 0.6);
     border-radius: 2rem 0 0 0;
 }
 
 @media (orientation: portrait) {
-    .frame--layout-splitview:nth-child(2) .asset--metadata--theme-solid {
+    .frame--layout-splitview:last-child .asset--metadata--theme-solid {
         background-color: rgba(0, 0, 0, 0.6);
         border-radius: 0 2rem 0 0;
     }

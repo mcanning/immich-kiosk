@@ -76,12 +76,12 @@
     overflow: hidden;
 }
 
-.frame--layout-splitview:nth-child(1) {
+.frame--layout-splitview:not(:last-child) {
     border-right: 0.2rem solid black;
     border-radius: 0.75rem;
 }
 
-.frame--layout-splitview:nth-child(2) {
+.frame--layout-splitview:not(:first-child) {
     border-left: 0.2rem solid black;
     border-radius: 0.75rem;
 }
@@ -118,14 +118,12 @@
     height: 100%;
     overflow: hidden;
 
-    &:nth-child(1) {
-        border: none;
+    &:not(:last-child) {
         border-bottom: 0.2rem solid black;
         border-radius: 0.75rem;
     }
 
-    &:nth-child(2) {
-        border: none;
+    &:not(:first-child) {
         border-top: 0.2rem solid black;
         border-radius: 0.75rem;
     }
@@ -170,14 +168,14 @@
         height: 100%;
         overflow: hidden;
 
-        &:nth-child(1) {
-            border: none;
+        &:not(:last-child) {
+            border-right: 0;
             border-bottom: 0.2rem solid black;
             border-radius: 0.75rem;
         }
 
-        &:nth-child(2) {
-            border: none;
+        &:not(:first-child) {
+            border-left: 0;
             border-top: 0.2rem solid black;
             border-radius: 0.75rem;
         }

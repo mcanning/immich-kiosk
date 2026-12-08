@@ -112,7 +112,7 @@
     width: 100%;
 }
 
-.frame--layout-splitview:nth-child(2) {
+.frame--layout-splitview:last-child {
     .asset--metadata {
         display: flex;
         flex-direction: column;
@@ -193,7 +193,7 @@
 }
 
 @media (orientation: portrait) {
-    .frame--layout-splitview:nth-child(2) {
+    .frame--layout-splitview:last-child {
         .asset--metadata {
             display: flex;
             flex-direction: column;

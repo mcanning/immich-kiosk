@@ -77,6 +77,7 @@ background_blur: true # display a blurred version of image as background
 background_blur_amount: 10 # amount of blur to apply to background image (sigma)
 theme: fade # which theme to use. fade or solid
 layout: single # which layout to use. single | splitview | splitview-landscape | portrait | landscape
+splitview_count: 2 # maximum photos in a split view (2, 3 or 4)
 
 ## Sleep mode
 # sleep_start: 22 # sleep mode start time

@@ -183,6 +183,7 @@ templ URLBuilderForm(c config.Config, d common.URLViewData, extended bool) {
 					}
 					@URLBuilderSelect("Theme", "theme", "Theme to use for the UI", "fade", "fade", "solid", "solid", "bubble", "bubble")
 					@URLBuilderSelect("Layout", "layout", "How images are arranged on the screen", "single", "single", "portrait", "portrait", "landscape", "landscape", "splitview", "splitview", "splitview-landscape", "splitview-landscape")
+					@URLBuilderNumber("Split view photo count", "splitview_count", "Maximum number of photos in a split view.", 2, 4, strconv.Itoa(c.SplitviewCount))
 					<h2>Transitions</h2>
 					// Transition
 					@URLBuilderSelect("Transition", "transition", "Transition to use when changing images", "none", "none", "fade", "fade", "cross-fade", "cross-fade")

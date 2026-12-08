@@ -239,11 +239,17 @@
     "layout": {
       "type": "string"
     },
+    "splitview_count": {
+      "type": "integer",
+      "enum": [2, 3, 4],
+      "default": 2,
+      "description": "Maximum number of photos in a split view."
+    },
     "splitview_source": {
       "type": "string",
       "enum": ["same", "random"],
       "default": "same",
-      "description": "Controls where the second asset in the splitview layout is picked from. 'same' (default) picks both assets from the same source, e.g. the same album, person or date range. 'random' picks the second asset independently of the first asset's source. Only applies when layout is 'splitview'."
+      "description": "Controls where additional photos in a split view are picked from. 'same' (default) uses the first photo's source, e.g. the same album, person or date range. 'random' picks each photo independently."
     },
     "sleep_start": {
       "type": ["string", "integer"]

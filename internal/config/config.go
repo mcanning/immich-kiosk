@@ -434,6 +434,7 @@ type Config struct {
 	// Layout which layout to use
 	Layout string `json:"layout" yaml:"layout" mapstructure:"layout" query:"layout" form:"layout" default:"single" lowercase:"true"`
 
+	SplitviewCount  int    `json:"splitviewCount" yaml:"splitview_count" mapstructure:"splitview_count" query:"splitview_count" form:"splitview_count" default:"2"`
 	SplitviewSource string `json:"splitviewSource" yaml:"splitview_source" mapstructure:"splitview_source" query:"splitview_source" form:"splitview_source" default:"same" lowercase:"true"`
 
 	// UpArrowAction action to perform when up arrow is pressed
