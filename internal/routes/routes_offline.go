@@ -64,14 +64,9 @@ func OfflineMode(baseConfig *config.Config, com *common.Common) echo.HandlerFunc
 			return NextHistoryAsset(baseConfig, com, c)
 		}
 
-		replacer := strings.NewReplacer(
-			kiosk.HistoryIndicator, "",
-			":", "",
-			",", "",
-		)
 		historyAsFilenames := make([]string, len(requestConfig.History))
 		for i, h := range requestConfig.History {
-			historyAsFilenames[i] = generateCacheFilename(replacer.Replace(h))
+			historyAsFilenames[i] = offlineHistoryFilename(h)
 		}
 
 		if _, err = os.Stat(OfflineAssetsPath); os.IsNotExist(err) {
@@ -97,6 +92,10 @@ func OfflineMode(baseConfig *config.Config, com *common.Common) echo.HandlerFunc
 		var nonDotFiles []string
 		for _, file := range files {
 			if !file.IsDir() && file.Name()[0] != '.' && file.Name()[0] != '_' {
+				preset, _, grouped := strings.Cut(file.Name(), ".")
+				if grouped && (requestConfig.Layout != kiosk.LayoutMosaic || !mosaicAllowed(requestConfig.MosaicLayouts, preset)) {
+					continue
+				}
 				nonDotFiles = append(nonDotFiles, file.Name())
 			}
 		}
@@ -251,7 +250,7 @@ func downloadOfflineAssets(requestConfig config.Config, requestCtx common.Contex
 				}
 
 				filename := sb.String()
-				filename = filepath.Join(OfflineAssetsPath, generateCacheFilename(filename))
+				filename = filepath.Join(OfflineAssetsPath, mosaicCacheFilename(viewData.Mosaic, filename))
 
 				if _, exists := createdFiles.Load(filename); exists {
 					if fileExistsCount.Add(1) > fileExistsTolerance {
@@ -438,6 +437,20 @@ func loadMsgpackZstd(filename string) (common.ViewData, error) {
 func generateCacheFilename(uuids ...string) string {
 	hash := sha256.Sum256([]byte(strings.Join(uuids, "")))
 	return hex.EncodeToString(hash[:])
+}
+
+// Preserve legacy filenames and allow filtering grouped slides without decoding image data.
+func mosaicCacheFilename(preset, ids string) string {
+	name := generateCacheFilename(ids)
+	if preset != "" {
+		return preset + "." + name
+	}
+	return name
+}
+
+func offlineHistoryFilename(entry string) string {
+	preset, ids := kiosk.SplitMosaicHistory(entry)
+	return mosaicCacheFilename(preset, strings.NewReplacer(kiosk.HistoryIndicator, "", ":", "", ",", "").Replace(ids))
 }
 
 // handleNoOfflineAssets handles the case when no offline assets are available.

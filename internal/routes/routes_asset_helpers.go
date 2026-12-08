@@ -926,6 +926,8 @@ func generateViewData(requestConfig config.Config, c common.ContextCopy, request
 	requestConfig.Layout = determineLayoutMode(requestConfig.Layout, requestConfig.ClientData.Height, requestConfig.ClientData.Width)
 
 	switch requestConfig.Layout {
+	case kiosk.LayoutMosaic:
+		return generateMosaic(viewData, c, isPrefetch)
 	case kiosk.LayoutLandscape, kiosk.LayoutPortrait:
 		options := common.ViewImageDataOptions{
 			ImageOrientation: immich.LandscapeOrientation,

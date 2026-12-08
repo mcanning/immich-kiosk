@@ -76,7 +76,8 @@ font_size: 100 # the base font size as a percentage. OMIT the % character
 background_blur: true # display a blurred version of image as background
 background_blur_amount: 10 # amount of blur to apply to background image (sigma)
 theme: fade # which theme to use. fade or solid
-layout: single # which layout to use. single | splitview | splitview-landscape | portrait | landscape
+layout: single # which layout to use. single | splitview | splitview-landscape | portrait | landscape | mosaic
+# mosaic_layouts: [portrait-columns, landscape-grid] # omit for all; [] for single/split only
 
 ## Sleep mode
 # sleep_start: 22 # sleep mode start time

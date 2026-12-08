@@ -93,7 +93,8 @@ func Webhooks(baseConfig *config.Config, com *common.Common) echo.HandlerFunc {
 			}
 
 			lastHistoryEntry := requestConfig.History[historyLen-1]
-			prevImages := strings.Split(lastHistoryEntry, ",")
+			_, historyAssets := kiosk.SplitMosaicHistory(lastHistoryEntry)
+			prevImages := strings.Split(historyAssets, ",")
 
 			viewData := common.ViewData{
 				KioskVersion: KioskVersion,

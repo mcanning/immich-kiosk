@@ -434,6 +434,8 @@ type Config struct {
 	// Layout which layout to use
 	Layout string `json:"layout" yaml:"layout" mapstructure:"layout" query:"layout" form:"layout" default:"single" lowercase:"true"`
 
+	MosaicLayouts []string `json:"mosaicLayouts" yaml:"mosaic_layouts" mapstructure:"mosaic_layouts" query:"mosaic_layouts" form:"mosaic_layouts"`
+
 	SplitviewSource string `json:"splitviewSource" yaml:"splitview_source" mapstructure:"splitview_source" query:"splitview_source" form:"splitview_source" default:"same" lowercase:"true"`
 
 	// UpArrowAction action to perform when up arrow is pressed

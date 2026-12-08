@@ -239,6 +239,32 @@
     "layout": {
       "type": "string"
     },
+    "mosaic_layouts": {
+      "type": "array",
+      "description": "Allowed three- and four-photo arrangements when layout is mosaic. Omit to allow all.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "portrait-columns",
+          "landscape-portrait-pair",
+          "portrait-landscape-pair",
+          "landscape-pair",
+          "four-portrait-columns",
+          "portrait-pair-center",
+          "portrait-sides",
+          "landscape-pair-center",
+          "landscape-grid",
+          "landscape-over-pair",
+          "landscape-center",
+          "three-landscape-bands",
+          "four-landscape-bands",
+          "landscape-over-three",
+          "portrait-beside-three",
+          "offset-pairs",
+          "stepped-split"
+        ]
+      }
+    },
     "splitview_source": {
       "type": "string",
       "enum": ["same", "random"],

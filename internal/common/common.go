@@ -107,6 +107,7 @@ type ViewImageData struct {
 
 // ViewData contains all the data needed to render a view in the application
 type ViewData struct {
+	Mosaic        string          // Preset used for this slide, including history replay
 	KioskVersion  string          // KioskVersion contains the current build version of Kiosk
 	RequestID     string          // RequestID contains the unique identifier for the request
 	DeviceID      string          // DeviceID contains the unique identifier for the device

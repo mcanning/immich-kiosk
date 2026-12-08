@@ -37,6 +37,7 @@ const (
 
 	LayoutLandscape          string = "landscape"
 	LayoutPortrait           string = "portrait"
+	LayoutMosaic             string = "mosaic"
 	LayoutSplitview          string = "splitview"
 	LayoutSplitviewLandscape string = "splitview-landscape"
 

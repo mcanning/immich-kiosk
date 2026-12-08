@@ -45,7 +45,7 @@ templ renderHistoryInput(value string) {
 // Returns:
 //   - Rendered template containing all history entries
 templ renderEntries(viewData common.ViewData) {
-	{{ newEntry := newHistoryEntry(viewData.Assets) }}
+	{{ newEntry := newHistoryEntry(viewData.Assets, viewData.Mosaic) }}
 	// Case 1: Empty history
 	if len(viewData.History) == 0 {
 		@renderHistoryInput(newEntry)
@@ -85,7 +85,7 @@ templ renderEntries(viewData common.ViewData) {
 //
 // Returns:
 //   - String containing the formatted history entry or empty string if no images
-func newHistoryEntry(images []common.ViewImageData) string {
+func newHistoryEntry(images []common.ViewImageData, mosaic string) string {
 	if len(images) == 0 {
 		return ""
 	}
@@ -95,5 +95,9 @@ func newHistoryEntry(images []common.ViewImageData) string {
 		sanitisedID := template.HTMLEscapeString(assetHistory)
 		newImages[i] = sanitisedID
 	}
-	return kiosk.HistoryIndicator + strings.Join(newImages, ",")
+	entry := strings.Join(newImages, ",")
+	if mosaic != "" {
+		entry = mosaic + "|" + entry
+	}
+	return kiosk.HistoryIndicator + entry
 }

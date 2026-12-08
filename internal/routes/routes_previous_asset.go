@@ -99,7 +99,8 @@ func historyAsset(baseConfig *config.Config, com *common.Common, c *echo.Context
 		}
 	}
 
-	wantedAssets := strings.Split(historyEntry, ",")
+	mosaic, historyAssets := kiosk.SplitMosaicHistory(historyEntry)
+	wantedAssets := strings.Split(historyAssets, ",")
 	if len(wantedAssets) == 0 || (len(wantedAssets) == 1 && wantedAssets[0] == "") {
 		return fmt.Errorf("no valid assets found in history entry: %s", historyEntry)
 	}
@@ -112,13 +113,14 @@ func historyAsset(baseConfig *config.Config, com *common.Common, c *echo.Context
 			webhookEvent = webhooks.NextHistoryOfflineAsset
 		}
 
-		return historyAssetOffline(c, requestData, wantedAssets, requestConfig, com, webhookEvent)
+		return historyAssetOffline(c, requestData, historyEntry, requestConfig, com, webhookEvent)
 	}
 
 	viewData := common.ViewData{
 		KioskVersion: KioskVersion,
 		RequestID:    requestID,
 		DeviceID:     deviceID,
+		Mosaic:       mosaic,
 		Assets:       make([]common.ViewImageData, len(wantedAssets)),
 		Queries:      c.QueryParams(),
 		Config:       requestConfig,
@@ -333,23 +335,8 @@ func findHistoryEntry(history []string, useNextImage bool) (string, int) {
 //
 // Returns:
 // - error if loading or rendering cached data fails
-func historyAssetOffline(c *echo.Context, requestData *common.RouteRequestData, wantedAssets []string, requestConfig config.Config, com *common.Common, webhookEvent webhooks.WebhookEvent) error {
-	replacer := strings.NewReplacer(
-		kiosk.HistoryIndicator, "",
-		":", "",
-		",", "",
-	)
-
-	var sb strings.Builder
-	for _, wa := range wantedAssets {
-		sb.WriteString(replacer.Replace(wa))
-	}
-
-	filename := sb.String()
-
-	filename = generateCacheFilename(filename)
-
-	filename = path.Join(OfflineAssetsPath, filename)
+func historyAssetOffline(c *echo.Context, requestData *common.RouteRequestData, historyEntry string, requestConfig config.Config, com *common.Common, webhookEvent webhooks.WebhookEvent) error {
+	filename := path.Join(OfflineAssetsPath, offlineHistoryFilename(historyEntry))
 
 	viewData, loadMsgpackErr := loadMsgpackZstd(filename)
 	if loadMsgpackErr != nil {
