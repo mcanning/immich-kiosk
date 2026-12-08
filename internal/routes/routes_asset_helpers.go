@@ -877,42 +877,42 @@ func renderCachedViewData(c *echo.Context, viewDataToRender common.ViewData, req
 	return Render(c, http.StatusOK, imageComponent.Image(viewDataToRender, secret))
 }
 
-// fillSplitView shares the existing three companion draws across all remaining panes.
-func fillSplitView(viewData *common.ViewData, requestConfig config.Config, c common.ContextCopy, isPrefetch bool, options common.ViewImageDataOptions) error {
+// fetchSplitViewAssets shares the three retrieval attempts among all companion photos.
+// Returns an error if asset retrieval fails.
+func fetchSplitViewAssets(viewData *common.ViewData, viewDataSplitView common.ViewImageData, requestConfig config.Config, c common.ContextCopy, isPrefetch bool, options common.ViewImageDataOptions) error {
 	const maxImageRetrievalAttempts = 3
-	count := requestConfig.SplitviewCount
-	if count < 2 || count > 4 {
-		count = 2
-	}
 
-	first := viewData.Assets[0]
-	if count > 2 {
-		// Show the first photo immediately while a later slide can be prefetched.
-		if first.ImmichAsset.Type == immich.VideoType || (!isPrefetch && !requestConfig.UseOfflineMode && len(requestConfig.History) == 0) {
+	count := 2
+	if n := requestConfig.SplitviewCount; n == 3 || n == 4 {
+		cold := len(requestConfig.History) == 0 && !isPrefetch && !requestConfig.UseOfflineMode
+		if cold || viewDataSplitView.ImmichAsset.Type == immich.VideoType {
 			return nil
 		}
+		count = n
 		requestConfig.ShowVideos = false
 	}
-	requestConfig.SelectedUser = first.User
-	seen := map[string]bool{first.ImmichAsset.ID: true}
+	requestConfig.SelectedUser = viewDataSplitView.User
+	seen := map[string]bool{viewDataSplitView.ImmichAsset.ID: true}
+
 	for range maxImageRetrievalAttempts {
-		next, err := ProcessViewImageDataWithOptions(requestConfig, c, isPrefetch, options)
+		photo, err := ProcessViewImageDataWithOptions(requestConfig, c, isPrefetch, options)
 		if err != nil {
 			return err
 		}
-		if options.RelativeAssetWanted && next.ImmichAsset.Bucket != options.RelativeAssetBucket {
+
+		if options.RelativeAssetWanted && photo.ImmichAsset.Bucket != options.RelativeAssetBucket {
 			continue
 		}
-		id := next.ImmichAsset.ID
-		if seen[id] {
-			continue
-		}
-		viewData.Assets = append(viewData.Assets, next)
-		seen[id] = true
-		if len(viewData.Assets) == count {
-			break
+
+		if !seen[photo.ImmichAsset.ID] {
+			viewData.Assets = append(viewData.Assets, photo)
+			seen[photo.ImmichAsset.ID] = true
+			if len(viewData.Assets) == count {
+				return nil
+			}
 		}
 	}
+
 	return nil
 }
 
@@ -968,7 +968,7 @@ func generateViewData(requestConfig config.Config, c common.ContextCopy, request
 			ImageOrientation:      immich.PortraitOrientation,
 		}
 
-		if err := fillSplitView(&viewData, requestConfig, c, isPrefetch, options); err != nil {
+		if err := fetchSplitViewAssets(&viewData, viewDataSplitView, requestConfig, c, isPrefetch, options); err != nil {
 			log.Error("retrieving split view photos", "err", err)
 			return viewData, nil
 		}
@@ -991,7 +991,7 @@ func generateViewData(requestConfig config.Config, c common.ContextCopy, request
 			ImageOrientation:      immich.LandscapeOrientation,
 		}
 
-		if err := fillSplitView(&viewData, requestConfig, c, isPrefetch, options); err != nil {
+		if err := fetchSplitViewAssets(&viewData, viewDataSplitView, requestConfig, c, isPrefetch, options); err != nil {
 			log.Error("retrieving split view photos", "err", err)
 			return viewData, nil
 		}

@@ -76,14 +76,20 @@
     overflow: hidden;
 }
 
-.frame--layout-splitview:not(:last-child) {
+.frame--layout-splitview:nth-child(1) {
     border-right: 0.2rem solid black;
     border-radius: 0.75rem;
 }
 
-.frame--layout-splitview:not(:first-child) {
+.frame--layout-splitview:nth-child(2) {
     border-left: 0.2rem solid black;
     border-radius: 0.75rem;
+}
+
+.frame--layout-splitview:nth-child(n + 3),
+.frame--layout-splitview-landscape:nth-child(n + 3) {
+    margin: var(--splitview-divider, 0 0 0 0.4rem);
+    border-radius: inherit;
 }
 
 .frameless .frame--layout-splitview {
@@ -99,6 +105,7 @@
 
 /* Splitview landscape layout */
 .layout-splitview-landscape {
+    --splitview-divider: 0.4rem 0 0;
     .frame {
         flex-direction: column;
         border: 0.4rem solid black;
@@ -118,12 +125,14 @@
     height: 100%;
     overflow: hidden;
 
-    &:not(:last-child) {
+    &:nth-child(1) {
+        border: none;
         border-bottom: 0.2rem solid black;
         border-radius: 0.75rem;
     }
 
-    &:not(:first-child) {
+    &:nth-child(2) {
+        border: none;
         border-top: 0.2rem solid black;
         border-radius: 0.75rem;
     }
@@ -149,6 +158,7 @@
 
 @media (orientation: portrait) {
     .layout-splitview {
+        --splitview-divider: 0.4rem 0 0;
         .frame {
             flex-direction: column;
             border: 0.4rem solid black;
@@ -168,14 +178,14 @@
         height: 100%;
         overflow: hidden;
 
-        &:not(:last-child) {
-            border-right: 0;
+        &:nth-child(1) {
+            border: none;
             border-bottom: 0.2rem solid black;
             border-radius: 0.75rem;
         }
 
-        &:not(:first-child) {
-            border-left: 0;
+        &:nth-child(2) {
+            border: none;
             border-top: 0.2rem solid black;
             border-radius: 0.75rem;
         }

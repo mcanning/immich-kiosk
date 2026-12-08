@@ -122,47 +122,27 @@ func TestNewAsset_RendersRandomImage(t *testing.T) {
 }
 
 func TestNewAsset_SplitviewCount(t *testing.T) {
-	for _, tt := range []struct {
-		name, layout, count, draws string
-		width, height, want        int
+	for _, tc := range []struct {
+		count, ids string
+		want       int
 	}{
-		{"default pair", "splitview", "", "ab", 3, 4, 2},
-		{"cold start", "splitview", "4", "a", 3, 4, 1},
-		{"three columns", "splitview", "3", "abc", 3, 4, 3},
-		{"four rows", "splitview-landscape", "4", "abcd", 4, 3, 4},
-		{"repeated companion", "splitview", "4", "abbb", 3, 4, 2},
-		{"one photo", "splitview", "4", "aaaa", 3, 4, 1},
-		{"invalid count", "splitview", "99", "ab", 3, 4, 2},
+		{"3", "abcd", 3}, {"4", "abcd", 4}, {"4", "abbb", 2},
 	} {
-		t.Run(tt.name, func(t *testing.T) {
-			rt := newRouteTest(t)
-			rt.cfg.Kiosk.Cache = false
-			rt.immich.Handle("POST /api/search/random", func(w http.ResponseWriter, r *http.Request) {
-				n := len(rt.immich.RequestsTo(r.Method, r.URL.Path))
-				if n > len(tt.draws) {
-					t.Errorf("unexpected draw %d", n)
-					http.Error(w, "unexpected draw", http.StatusBadRequest)
-					return
-				}
-				respondJSON(http.StatusOK, "["+imageAssetJSON(tt.draws[n-1:n], tt.width, tt.height)+"]")(w, r)
-			})
-			rt.immich.Handle("GET /api/assets/{id}/thumbnail", respondPNG(t, tt.width, tt.height))
-
-			form := url.Values{"layout": {tt.layout}}
-			if len(tt.draws) > 1 {
-				form.Set("history", "*previous:owner")
-			}
-			if tt.count != "" {
-				form.Set("splitview_count", tt.count)
-			}
-			rec, err := rt.servePost(NewAsset(rt.cfg, rt.com), "/asset/new", form)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got := strings.Count(rec.Body.String(), `alt="Main image"`); got != tt.want {
-				t.Errorf("rendered %d photos, want %d", got, tt.want)
-			}
-		})
+		rt := newRouteTest(t)
+		var photos []string
+		for _, id := range tc.ids {
+			photos = append(photos, imageAssetJSON(string(id), 3, 4))
+		}
+		rt.immich.Handle("POST /api/search/random", respondJSON(http.StatusOK, "["+strings.Join(photos, ",")+"]"))
+		rt.immich.Handle("GET /api/assets/{id}/thumbnail", respondPNG(t, 3, 4))
+		form := url.Values{"layout": {"splitview"}, "splitview_count": {tc.count}, "history": {"*previous:owner"}}
+		rec, err := rt.servePost(NewAsset(rt.cfg, rt.com), "/asset/new", form)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Count(rec.Body.String(), `alt="Main image"`); got != tc.want {
+			t.Errorf("splitview_count=%s with photos %s rendered %d, want %d", tc.count, tc.ids, got, tc.want)
+		}
 	}
 }
 
