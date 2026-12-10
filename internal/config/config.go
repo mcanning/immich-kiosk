@@ -253,6 +253,8 @@ type ImageLocation struct {
 	HideState bool `json:"hideState" yaml:"hide_state" mapstructure:"hide_state" query:"image_location_hide_state" form:"image_location_hide_state" default:"false"`
 	// HideCountry hide country from location UI
 	HideCountry bool `json:"hideCountry" yaml:"hide_country" mapstructure:"hide_country" query:"image_location_hide_country" form:"image_location_hide_country" default:"false"`
+	// AbbreviateUSStates uses postal abbreviations in location captions.
+	AbbreviateUSStates bool `json:"abbreviateUSStates" yaml:"abbreviate_us_states" mapstructure:"abbreviate_us_states" query:"image_location_abbreviate_us_states" form:"image_location_abbreviate_us_states" default:"false"`
 }
 
 type RawFilter struct {
@@ -595,6 +597,7 @@ func bindEnvironmentVariables(v *viper.Viper) error {
 		{"image_location.hide_city", "KIOSK_IMAGE_LOCATION_HIDE_CITY"},
 		{"image_location.hide_state", "KIOSK_IMAGE_LOCATION_HIDE_STATE"},
 		{"image_location.hide_country", "KIOSK_IMAGE_LOCATION_HIDE_COUNTRY"},
+		{"image_location.abbreviate_us_states", "KIOSK_IMAGE_LOCATION_ABBREVIATE_US_STATES"},
 		{"more_info.display", "KIOSK_MORE_INFO_DISPLAY"},
 		{"more_info.like_button_action", "KIOSK_MORE_INFO_LIKE_BUTTON_ACTION"},
 		{"more_info.hide_button_action", "KIOSK_MORE_INFO_HIDE_BUTTON_ACTION"},
