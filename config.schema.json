@@ -360,6 +360,13 @@
     "show_album_name": {
       "type": "boolean"
     },
+    "hide_album_names":{
+      "type": "array", 
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
     "show_person_name": {
       "type": "boolean"
     },
@@ -415,6 +422,10 @@
         "hide_country": {
           "type": "boolean",
           "description": "Hide country from the image location display"
+        },
+        "abbreviate_regions": {
+          "type": "boolean",
+          "description": "Abbreviate known regions in location captions"
         }
       }
     },

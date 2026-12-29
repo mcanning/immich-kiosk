@@ -11,6 +11,7 @@ import (
 	"github.com/damongolding/immich-kiosk/internal/config"
 	"github.com/damongolding/immich-kiosk/internal/immich"
 	"github.com/damongolding/immich-kiosk/internal/kiosk"
+	"github.com/damongolding/immich-kiosk/internal/regions"
 	"github.com/damongolding/immich-kiosk/internal/utils"
 	"github.com/goodsign/monday"
 	"golang.org/x/text/cases"
@@ -71,7 +72,7 @@ templ AssetMetadata(viewData common.ViewData, assetIndex int) {
 			@templ.Raw(AssetPeople(names))
 		}
 		if viewData.ShowAlbumName && len(viewData.Assets[assetIndex].ImmichAsset.AppearsIn) != 0 {
-			@albumIcon(templ.EscapeString(joinAlbumNames(viewData.Assets[assetIndex].ImmichAsset.AppearsIn)))
+			@albumIcon(templ.EscapeString(joinAlbumNames(viewData.Assets[assetIndex].ImmichAsset.AppearsIn, viewData.HideAlbumNames)))
 		}
 		if showDateTime {
 			@calendarIcon(AssetDateTime(viewData, assetIndex, false))
@@ -115,6 +116,9 @@ func AssetLocation(info immich.ExifInfo, l config.ImageLocation, hideCountries [
 	}
 
 	if info.State != "" && !l.HideState {
+		if l.AbbreviateRegions {
+			info.State = regions.Abbreviate(info.Country, info.State)
+		}
 		parts = append(parts, templ.EscapeString(info.State))
 	}
 
@@ -398,11 +402,14 @@ func getPersonAge(person immich.Person, addYearUnit bool, switchToYears int, ass
 //
 // Returns:
 //   - string: Comma-separated list of album names
-func joinAlbumNames(albums immich.Albums) string {
-	albumNames := make([]string, len(albums))
+func joinAlbumNames(albums immich.Albums, albumsToHide []string) string {
+	albumNames := make([]string, 0, len(albums))
 
-	for i, album := range albums {
-		albumNames[i] = album.AlbumName
+	for _, album := range albums {
+		if slices.Contains(albumsToHide, album.AlbumName) || slices.Contains(albumsToHide, album.ID) {
+			continue
+		}
+		albumNames = append(albumNames, album.AlbumName)
 	}
 
 	return strings.Join(albumNames, ", ")

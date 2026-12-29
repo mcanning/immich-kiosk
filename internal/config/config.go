@@ -269,6 +269,8 @@ type ImageLocation struct {
 	HideState bool `json:"hideState" yaml:"hide_state" mapstructure:"hide_state" query:"image_location_hide_state" form:"image_location_hide_state" default:"false"`
 	// HideCountry hide country from location UI
 	HideCountry bool `json:"hideCountry" yaml:"hide_country" mapstructure:"hide_country" query:"image_location_hide_country" form:"image_location_hide_country" default:"false"`
+	// AbbreviateRegions shortens known region names in captions.
+	AbbreviateRegions bool `json:"abbreviateRegions" yaml:"abbreviate_regions" mapstructure:"abbreviate_regions" query:"image_location_abbreviate_regions" form:"image_location_abbreviate_regions" default:"false"`
 }
 
 type RawFilter struct {
@@ -509,6 +511,8 @@ type Config struct {
 	ShowOwner bool `json:"showOwner" yaml:"show_owner" mapstructure:"show_owner" query:"show_owner" form:"show_owner" default:"false"`
 	// ShowAlbumName whether to display the album name
 	ShowAlbumName bool `json:"showAlbumName" yaml:"show_album_name" mapstructure:"show_album_name" query:"show_album_name" form:"show_album_name" default:"false"`
+	// HideAlbumNames album names to hide from UI
+	HideAlbumNames []string `json:"hideAlbumNames" yaml:"hide_album_names" mapstructure:"hide_album_names" query:"hide_album_name" form:"hide_album_name" default:"[]"`
 	// ShowPersonName whether to display the person name
 	ShowPersonName bool `json:"showPersonName" yaml:"show_person_name" mapstructure:"show_person_name" query:"show_person_name" form:"show_person_name" default:"false"`
 	// ShowPersonAge whether to display the person age
@@ -616,6 +620,7 @@ func bindEnvironmentVariables(v *viper.Viper) error {
 		{"image_location.hide_city", "KIOSK_IMAGE_LOCATION_HIDE_CITY"},
 		{"image_location.hide_state", "KIOSK_IMAGE_LOCATION_HIDE_STATE"},
 		{"image_location.hide_country", "KIOSK_IMAGE_LOCATION_HIDE_COUNTRY"},
+		{"image_location.abbreviate_regions", "KIOSK_IMAGE_LOCATION_ABBREVIATE_REGIONS"},
 		{"videos.show", "KIOSK_SHOW_VIDEOS"},
 		{"videos.exclude_over", "KIOSK_EXCLUDE_VIDEOS_OVER"},
 		{"videos.playback_limit", "KIOSK_VIDEOS_PLAYBACK_LIMIT"},
